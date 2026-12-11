@@ -34,8 +34,9 @@ applies it to a research project.
 | `phylloptim` | R + C++ (header-only) package | **Leaf gas exchange, hydraulics and leaf optimality**, extracted from `plant`'s TF24 strategy. FvCB photosynthesis coupled to an explicit soil→root→stem→leaf transport path, with the operating point chosen by profit maximisation. Home for several stomatal optimality models sharing one numerical core (they differ only in λ(state)); optimum Vcmax and optimum leaf lifespan are planned on the same machinery. **Was `leaf` / `leaf_cpp` until 2026-08-05** — `leaf` is taken on CRAN and `leaf_cpp` is not a legal R package name. |
 | `regnans` | R package | **Community assembly + trait evolution** on top of `plant` (selection gradients, equilibria, stochastic/fitmax assembly). The fitness/equilibrium machinery was moved here out of `plant`. |
 | `logpile` | R package | A **content-addressed cache** for expensive, deterministic `plant` simulations — built for simulation-based calibration. |
-| `phytofile` | compendium (private) | **Bayesian/MCMC calibration** of `plant` parameters — infers suitable parameter distributions for the tree model. |
-| `fieldtrial` | R package | **Parameter sets, trait trade-offs and environmental drivers** that set up `plant` runs: named species × site sets with provenance, the recommended trait → parameter trade-off functions (moved out of `plant`, which keeps a frozen testing copy), and adapters from climate products (AGCD, FLUXNET Shuttle, WorldClim, CRU TS) to the daily drivers `plant` reads. Imports `plant`; `plant` never imports it. Scaffolded 2026-11-09. |
+| `phytofile` | `targets` project (private) | The **evidence register** for calibrating `plant`: data that can inform `plant`'s parameters or test its predictions, each with code to fetch and clean it, a report, and a recorded role (default, prior, fit, test or adequacy). Not an R package and no longer the MCMC calibrator; the 2014–2017 code is archived as `traitecoevo/phytofile-2016`. Depends one way on `plant` and `fieldtrial`. Rebuilt 2026-11-29. |
+| `fieldtrial` | R package | **Known parameter sets, trait trade-offs and environmental drivers** that set up `plant` runs: named species × site sets with provenance, the recommended trait → parameter trade-off functions (moved out of `plant`, which keeps a frozen testing copy), and adapters from climate products (AGCD, FLUXNET Shuttle, WorldClim, CRU TS) to the daily drivers `plant` reads. Imports `plant`; `plant` never imports it. Scaffolded 2026-11-09. |
+| `plant-parameter-calibration` | calibration runs (private; documents only so far) | The **calibration runs**, "the science behind `fieldtrial`": the fits that produce the fitted values in `fieldtrial`'s parameter sets, against `phytofile`'s evidence. Depends on `plant`, `fieldtrial` and `phytofile`; `fieldtrial`'s sets cite its calibration records. Created 2026-12-12. |
 | `plant-meta` | this repo | Cross-package knowledge + governance (labels, board, playbooks). |
 
 **Docs / visualisation:**
@@ -112,28 +113,26 @@ phylloptim ─────────(LinkingTo, TF24/TF24f leaf physiology)─
 
 ```
    climate grids / flux towers ──► fieldtrial ──(parameter sets + driver tables: run_scm inputs)──►  plant
-                                                                                                        ▲
-   field data ──► mulga_plots_data ─┐                                                                   │
-                                    ▼                                                                   │
-                              phytofile  ──(MCMC: infers parameter distributions)───────────────────────┘
-                                    ▲                                                   │
-                                    │                                                   │ simulations
-   plant runs cached by logpile ◄──┘                                                    ▼
-                                                          regnans · floracle · plantpress · overstorey
-                                                          (assembly/evolution · forecasts · viz · docs)
+                                      ▲    │                                                           │
+              fitted values; sets     │    │ known sets, trade-offs, drivers                           │ simulations
+              cite calibration        │    ▼                                                           ▼
+              records       plant-parameter-calibration                         regnans · floracle · plantpress · overstorey
+                                      ▲                                         (assembly/evolution · forecasts · viz · docs)
+                                      │ evidence
+   field data ──► mulga_plots_data ──► phytofile  (evidence register; depends one way on plant and fieldtrial)
 ```
 
 1. **`fieldtrial`** turns climate products into driver tables and bundles them with species × site
    parameter sets and trait trade-offs, giving `plant` its `run_scm()` inputs (planned; scaffolded
    2026-11-09).
-2. **`phytofile`** runs Bayesian/MCMC inference to find suitable **parameter distributions** for the
-   `plant` model ("parameters for the tree model").
-3. **`logpile`** caches the expensive, deterministic `plant` simulations that calibration and
+2. **`phytofile`** is the **evidence register**: data that can inform `plant`'s parameters or test its predictions, each with code to fetch and clean it, a report, and a recorded role (default, prior, fit, test or adequacy).
+3. **`plant-parameter-calibration`** holds the fits that produce the fitted values in `fieldtrial`'s sets, against `phytofile`'s evidence; `fieldtrial`'s sets cite its calibration records.
+4. **`logpile`** caches the expensive, deterministic `plant` simulations that calibration and
    assembly campaigns repeatedly need (content-addressed by input hash, fault-tolerant, resumable).
-4. **`plant`** (optionally via **`regnans`**) produces ecological/evolutionary predictions.
-5. Those feed **`floracle`** (forecasting), **`plantpress`** (figures), and are documented in
+5. **`plant`** (optionally via **`regnans`**) produces ecological/evolutionary predictions.
+6. Those feed **`floracle`** (forecasting), **`plantpress`** (figures), and are documented in
    **`overstorey`**.
-6. The **mulga project** (`mulgafutures` WP3) applies this stack to mulga, with `mulga_plots_data`
+7. The **mulga project** (`mulgafutures` WP3) applies this stack to mulga, with `mulga_plots_data`
    supplying the field observations.
 
 The machine-readable version of all of this is in [`dependencies.yml`](dependencies.yml).
@@ -148,7 +147,8 @@ The machine-readable version of all of this is in [`dependencies.yml`](dependenc
 | The ODE integrator + autodiff core | **odelia** | link against it; don't re-vendor |
 | Leaf gas exchange, hydraulics and leaf optimality (λ(state), FvCB, the water-supply path) | **phylloptim** | link against it; `plant`'s copy is deleted, not forked |
 | Community assembly / trait evolution machinery (fitness, equilibrium, selection gradients) | **regnans** | call it; it was deliberately moved out of `plant` |
-| Calibrated parameter distributions for `plant` | **phytofile** | consume the inferred parameters |
+| Evidence for calibrating `plant` (data, fetch-and-clean code, reports, recorded roles) | **phytofile** | consume the register; don't re-fetch or re-clean the same data |
+| Calibration runs: the fits behind the fitted values in `fieldtrial`'s sets | **plant-parameter-calibration** | cite its calibration records |
 | Recommended trait → parameter trade-offs, species × site parameter sets, climate-driver adapters | **fieldtrial** (planned: until plant's side lands, plant's `*_hyperpar` are the only copy) | `plant::default_parameters()` will be a frozen TESTING set, loaded explicitly and warning that it is not recommended; do not treat it as a parameterisation of anything |
 | Per-model **scientific version** (`FF16@v1`, `TF24@v2`, …) | **plant** (`scientific_version` constant → `model_version()`/`model_id()`) | read it; don't hand-type versions |
 | The simulation cache format / campaign state | **logpile** | use the pile; don't hand-roll caching |
@@ -208,8 +208,7 @@ The machine-readable version of all of this is in [`dependencies.yml`](dependenc
 - **Changing a trade-off or a set in `fieldtrial`** → bump its `.plant-interface-version` if plant
   moved; re-run the bit-identity test against plant's frozen copy and say in the PR whether they now
   differ; `logpile` fingerprints change for runs whose `Parameters` carry the new function.
-- **Re-calibrating in `phytofile`** → new parameter distributions; update downstream `plant` runs that
-  consume them.
+- **Re-fitting in `plant-parameter-calibration`** → new fitted values in `fieldtrial`'s sets, which cite its calibration records; update downstream `plant` runs that consume them.
 - **Cutting a new `plant` release** → update version pins/badges in `overstorey`, `regnans`'s
   interface file, and any `logpile`/`floracle` campaigns.
 

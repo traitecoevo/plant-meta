@@ -59,13 +59,12 @@ invalidation tracks *scientific* changes rather than software releases.
 
 ---
 
-## 4. Re-calibration (`phytofile`) → updated parameters for `plant`
+## 4. Re-calibration (`plant-parameter-calibration`, against `phytofile`) → updated fitted values in `fieldtrial`
 
-1. **phytofile** — re-run the MCMC inference (stateline / remake pipeline) over the field/literature
-   inputs (incl. `mulga_plots_data` for the mulga project).
-2. Produce the updated **parameter distributions** for the `plant` model.
-3. Update downstream `plant` runs / `floracle` forecasts that consume them; note the parameter
-   version.
+1. **phytofile** — add or update the evidence (a `targets` project, not an R package) that can inform `plant`'s parameters or test its predictions, incl. `mulga_plots_data` for the mulga project; record each entry's role (default, prior, fit, test or adequacy).
+2. **plant-parameter-calibration** — re-run the fits against `phytofile`'s evidence, producing updated calibration records.
+3. **fieldtrial** — update the fitted values in its parameter sets; the sets cite the calibration records.
+4. Update downstream `plant` runs / `floracle` forecasts that consume them; note the parameter version.
 
 ---
 
@@ -99,6 +98,7 @@ invalidation tracks *scientific* changes rather than software releases.
 | `plant` SCM/control/fitness API | migrate `regnans` (+ `.plant-interface-version`); `logpile`/`overstorey` pins (breaking) |
 | `odelia` solver/headers | recompile next-gen `plant` core (LinkingTo) |
 | `plant` simulation semantics | bump the model's `scientific_version` in `plant`; `logpile` reruns automatically |
-| `phytofile` calibration | downstream `plant` runs / `floracle` forecasts consuming the parameters |
+| `phytofile` evidence | re-fit in `plant-parameter-calibration` |
+| `plant-parameter-calibration` fit | fitted values in `fieldtrial`'s sets; downstream `plant` runs / `floracle` forecasts consuming them |
 | `plant` release/version | version pins/badges in `regnans`, `fieldtrial`, `overstorey`, `logpile`, `floracle` |
 | `fieldtrial` trade-off or set | bit-identity test vs plant's frozen copy; `logpile` cache misses; `overstorey` examples |
