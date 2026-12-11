@@ -33,7 +33,10 @@ packages:
     r_imports: [Rcpp, R6, loggr, crayon, nleqslv, BB]
     r_linkingto: [Rcpp, BH]          # next-gen (develop) line also links odelia + phylloptim — verify on branch
     r_depends: []
-    data_consumes: []
+    data_consumes:
+      - from: fieldtrial
+        artifacts: [parameter sets, driver tables]
+        via: inputs to model runs
     produces:
       - the plant R package (model objects, SCM, FF16)
       - simulation outputs (cached by logpile)
@@ -138,6 +141,8 @@ packages:
     role: The calibration runs, "the science behind fieldtrial"
     visibility: private
     default_branch: main
+    r_imports: []
+    r_depends: []
     data_consumes:
       - from: plant
       - from: fieldtrial
