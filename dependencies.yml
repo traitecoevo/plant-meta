@@ -34,9 +34,9 @@ packages:
     r_linkingto: [Rcpp, BH]          # next-gen (develop) line also links odelia + phylloptim — verify on branch
     r_depends: []
     data_consumes:
-      - from: phytofile
-        artifacts: [calibrated parameter distributions]
-        via: parameter inputs to model runs
+      - from: fieldtrial
+        artifacts: [parameter sets, driver tables]
+        via: inputs to model runs
     produces:
       - the plant R package (model objects, SCM, FF16)
       - simulation outputs (cached by logpile)
@@ -121,18 +121,35 @@ packages:
 
   phytofile:
     repo: traitecoevo/phytofile
-    kind: compendium                 # private; uses stateline (MCMC) + remake
-    role: Bayesian/MCMC calibration of plant parameters ("parameters for the tree model")
+    kind: targets-project            # private; not an R package. Rebuilt 2026-11-29; the 2014-2017 code is archived as traitecoevo/phytofile-2016
+    role: Evidence register for calibrating plant (data that can inform plant's parameters or test its predictions, each with code to fetch and clean it, a report, and a recorded role)
     visibility: private
-    default_branch: master
+    default_branch: main
     r_imports: []
     r_depends: []
     data_consumes:
       - from: mulga_plots_data (and other field/literature sources)
         artifacts: [field observations]
-      - engine: plant                # infers parameters for the plant model
+      - from: plant                  # depends one way on plant
+      - from: fieldtrial             # depends one way on fieldtrial
     produces:
-      - calibrated parameter distributions for plant
+      - evidence entries, each with fetch-and-clean code, a report and a recorded role (default, prior, fit, test or adequacy)
+
+  plant-parameter-calibration:
+    repo: traitecoevo/plant-parameter-calibration
+    kind: calibration-runs           # private; documents only so far. Created 2026-12-12
+    role: The calibration runs, "the science behind fieldtrial"
+    visibility: private
+    default_branch: main
+    r_imports: []
+    r_depends: []
+    data_consumes:
+      - from: plant
+      - from: fieldtrial
+      - from: phytofile
+        artifacts: [evidence entries]
+    produces:
+      - the fits behind the fitted values in fieldtrial's parameter sets, as calibration records that fieldtrial's sets cite
 
   fieldtrial:
     repo: traitecoevo/fieldtrial
@@ -155,6 +172,9 @@ packages:
       - from: phytofile, library-mulga, literature
         artifacts: [trait and parameter values with citations]
         via: parameter set files
+      - from: plant-parameter-calibration
+        artifacts: [fitted values, calibration records]
+        via: parameter set files cite the calibration records
     produces:
       - trade-off functions satisfying plant's hyperpar contract f(m, s, filter)
       - parameter sets that materialise to the four run_scm() inputs (Parameters, Environment, Control, Events)
@@ -219,16 +239,20 @@ applications:
   mulga_plots_data:
     repo: traitecoevo/mulga_plots_data
     kind: data                       # private
-    role: Field-plot data for the mulga project; feeds phytofile/plant calibration
+    role: Field-plot data for the mulga project; feeds phytofile's evidence register
     visibility: private
     default_branch: master
 
 # Cross-boundary artifacts (producer -> consumer). authored = hand-edited; generated = built by code.
 cross_boundary_artifacts:
-  - artifact: calibrated parameter distributions
+  - artifact: evidence entries (data, fetch-and-clean code, report, recorded role)
     producer: phytofile
-    consumer: plant (model runs)
-    nature: generated (MCMC inference)
+    consumer: plant-parameter-calibration
+    nature: authored (code and reports) + generated (fetched and cleaned data)
+  - artifact: fitted values + calibration records
+    producer: plant-parameter-calibration
+    consumer: fieldtrial (sets cite the records)
+    nature: generated (calibration runs)
   - artifact: .plant-interface-version
     producer: regnans (pins plant)
     consumer: regnans build/tests
@@ -247,7 +271,7 @@ cross_boundary_artifacts:
     nature: generated (C++ headers)
   - artifact: field-plot observations
     producer: mulga_plots_data
-    consumer: phytofile (calibration)
+    consumer: phytofile (evidence register)
     nature: authored (field data)
   - artifact: trait trade-off functions (hyperpar contract)
     producer: fieldtrial

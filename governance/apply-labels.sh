@@ -32,6 +32,7 @@ FAMILY_REPOS=(
   traitecoevo/fieldtrial
   traitecoevo/logpile
   traitecoevo/phytofile
+  traitecoevo/plant-parameter-calibration
   traitecoevo/plant-meta
   # docs / visualisation
   traitecoevo/overstorey
