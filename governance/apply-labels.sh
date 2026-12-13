@@ -28,6 +28,7 @@ FAMILY_REPOS=(
   traitecoevo/plant
   traitecoevo/phylloptim
   traitecoevo/odelia
+  traitecoevo/standflammability
   traitecoevo/regnans
   traitecoevo/fieldtrial
   traitecoevo/logpile

@@ -2,7 +2,7 @@
 # Machine-readable cross-package graph for the plant family.
 #
 # Two edge kinds, deliberately separated because they can point opposite ways:
-#   - r_imports / r_depends / r_linkingto : install/build-time R + C++ package graph
+#   - r_imports / r_depends / r_linkingto / r_suggests : install/build-time R + C++ package graph
 #   - data_consumes                       : workflow/run-time artifact flow (calibrate -> model -> use)
 #
 # DRIFT CAVEAT: hand-maintained. The `plant` family has two living lines (master = released 2.x,
@@ -83,6 +83,29 @@ packages:
       one shim header (plant/leaf_model.h) that re-exports phylloptim::Leaf as plant::Leaf.
       The exported R functions and the Leaf class keep `leaf_`/`Leaf` names — they name the
       modelled object, not the package.
+
+  standflammability:
+    repo: traitecoevo/standflammability   # private
+    kind: r-package                  # R + header-only C++ (thin Rcpp layer over R-free headers)
+    role: Fire behaviour from stand structure; planned fire component of plant
+    former_names: [pyrophys]         # renamed 2026-12-14
+    source_of_truth_for:
+      - fire behaviour from a leaf-area-density profile (canopy wind, surface fire, plume, flame radiation, leaf ignition, crown involvement)
+      - the 3-D voxel fire-spread engine over individual stems sampled from plant
+    default_branch: master
+    r_imports: [Rcpp]
+    r_linkingto: [Rcpp]
+    r_depends: []
+    r_suggests: [plant, framecpp]    # plant for problem_from_plant_run() and stand sampling; framecpp (outside the family) for reference communities
+    data_consumes:
+      - from: plant
+        artifacts: [cohort size distributions, individual samples]
+        via: problem_from_plant_run(), spatial_stand_from_plant()
+    produces:
+      - flame height and length, scorch height, crown involvement and fraction of leaf area consumed per stand and weather
+    note: >
+      Not yet linked into plant: ROADMAP.md in the repo plans a reduced form that plant calls
+      for an endogenous fire hazard along patch age.
 
   regnans:
     repo: traitecoevo/regnans
