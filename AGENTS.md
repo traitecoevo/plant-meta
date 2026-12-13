@@ -107,6 +107,9 @@ phylloptim ─────────(LinkingTo, TF24/TF24f leaf physiology)─
 - **`plantpress`** **Imports**/`Remotes` `plant`, pinned to a `develop` commit and recorded in its
   `.plant-interface-version`. Its rule is to read what `plant` computes rather than re-derive it
   (it still copies the crown profile until its restructure); `plant` never depends on it.
+- **`standflammability`** only **Suggests** `plant` (`Remotes: traitecoevo/plant@develop`), for its
+  adapters from `plant` runs and stand samples; nothing links it yet. Its `ROADMAP.md` plans a reduced
+  form that `plant` would call for an endogenous fire hazard, which would reverse the direction.
 - **`overstorey`** doesn't link `plant` as a build dependency; it renders documentation against a
   pinned `plant` version.
 
@@ -176,7 +179,8 @@ The machine-readable version of all of this is in [`dependencies.yml`](dependenc
   name, but `LinkingTo: leaf` will silently resolve to the *unrelated CRAN package* of that name, so
   it fails confusingly rather than cleanly.
 - **`standflammability` was called `pyrophys` until 2026-12-14.** Commits before the rename, and the
-  `model-evidence` assessment's branch and search records, use the old name.
+  branch and search records of its literature assessment (local, in `frame/model-evidence/`), use the
+  old name.
 - **`logpile` caches by input hash, keyed partly on the model's scientific version.** Each `plant`
   model has a `scientific_version` (exposed as `model_id()`, e.g. `FF16@v1`) independent of the
   package `Version`; `logpile` folds it into the fingerprint. So invalidation is deliberate but
