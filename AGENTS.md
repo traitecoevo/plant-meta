@@ -32,6 +32,7 @@ applies it to a research project.
 | `plant` | R + C++ package | The core **individual-based, size- and trait-structured forest demography model** (FF16 physiology, the SCM solver, patch/metapopulation dynamics, invasion fitness). The hub. |
 | `odelia` | R + C++ (header-only) package | A standalone **ODE solver with automatic differentiation** (adaptive RK4-5), spun out of `plant`'s solver. The next-generation `plant` core links against it. |
 | `phylloptim` | R + C++ (header-only) package | **Leaf gas exchange, hydraulics and leaf optimality**, extracted from `plant`'s TF24 strategy. FvCB photosynthesis coupled to an explicit soil→root→stem→leaf transport path, with the operating point chosen by profit maximisation. Home for several stomatal optimality models sharing one numerical core (they differ only in λ(state)); optimum Vcmax and optimum leaf lifespan are planned on the same machinery. **Was `leaf` / `leaf_cpp` until 2026-08-05** — `leaf` is taken on CRAN and `leaf_cpp` is not a legal R package name. |
+| `standflammability` | R + C++ (header-only) package (private) | **Stand flammability**: how a stand's vertical and horizontal structure sets its fire behaviour (canopy wind, surface fire, plume, flame radiation, leaf heating and ignition), in a vertical column and a 3-D voxel grid. Projects `plant` cohorts onto a leaf-area-density profile; its `ROADMAP.md` plans it as the fire component of `plant`, with fire hazard and severity feeding back through patch age. Has an adapter from classic FRaME (`framecpp`, outside the family). **Was `pyrophys` until 2026-12-14.** |
 | `regnans` | R package | **Community assembly + trait evolution** on top of `plant` (selection gradients, equilibria, stochastic/fitmax assembly). The fitness/equilibrium machinery was moved here out of `plant`. |
 | `logpile` | R package | A **content-addressed cache** for expensive, deterministic `plant` simulations — built for simulation-based calibration. |
 | `phytofile` | `targets` project (private) | The **evidence register** for calibrating `plant`: data that can inform `plant`'s parameters or test its predictions, each with code to fetch and clean it, a report, and a recorded role (default, prior, fit, test or adequacy). Not an R package and no longer the MCMC calibrator; the 2014–2017 code is archived as `traitecoevo/phytofile-2016`. Depends one way on `plant` and `fieldtrial`. Rebuilt 2026-11-29. |
@@ -106,6 +107,9 @@ phylloptim ─────────(LinkingTo, TF24/TF24f leaf physiology)─
 - **`plantpress`** **Imports**/`Remotes` `plant`, pinned to a `develop` commit and recorded in its
   `.plant-interface-version`. Its rule is to read what `plant` computes rather than re-derive it
   (it still copies the crown profile until its restructure); `plant` never depends on it.
+- **`standflammability`** only **Suggests** `plant` (`Remotes: traitecoevo/plant@develop`), for its
+  adapters from `plant` runs and stand samples; nothing links it yet. Its `ROADMAP.md` plans a reduced
+  form that `plant` would call for an endogenous fire hazard, which would reverse the direction.
 - **`overstorey`** doesn't link `plant` as a build dependency; it renders documentation against a
   pinned `plant` version.
 
@@ -146,6 +150,7 @@ The machine-readable version of all of this is in [`dependencies.yml`](dependenc
 | The forest model engine (physiology, SCM solver, patch/metapopulation dynamics) | **plant** | consume; don't fork the model |
 | The ODE integrator + autodiff core | **odelia** | link against it; don't re-vendor |
 | Leaf gas exchange, hydraulics and leaf optimality (λ(state), FvCB, the water-supply path) | **phylloptim** | link against it; `plant`'s copy is deleted, not forked |
+| Fire behaviour from stand structure (wind, surface fire, plume, leaf ignition, crown involvement) | **standflammability** | call it with a leaf-area-density profile; don't re-derive fire physics in `plant` |
 | Community assembly / trait evolution machinery (fitness, equilibrium, selection gradients) | **regnans** | call it; it was deliberately moved out of `plant` |
 | Evidence for calibrating `plant` (data, fetch-and-clean code, reports, recorded roles) | **phytofile** | consume the register; don't re-fetch or re-clean the same data |
 | Calibration runs: the fits behind the fitted values in `fieldtrial`'s sets | **plant-parameter-calibration** | cite its calibration records |
@@ -173,6 +178,9 @@ The machine-readable version of all of this is in [`dependencies.yml`](dependenc
   and `LinkingTo: leaf` in anything not yet updated all mean this package. GitHub redirects the repo
   name, but `LinkingTo: leaf` will silently resolve to the *unrelated CRAN package* of that name, so
   it fails confusingly rather than cleanly.
+- **`standflammability` was called `pyrophys` until 2026-12-14.** Commits before the rename, and the
+  branch and search records of its literature assessment (local, in `frame/model-evidence/`), use the
+  old name.
 - **`logpile` caches by input hash, keyed partly on the model's scientific version.** Each `plant`
   model has a `scientific_version` (exposed as `model_id()`, e.g. `FF16@v1`) independent of the
   package `Version`; `logpile` folds it into the fingerprint. So invalidation is deliberate but
