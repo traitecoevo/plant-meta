@@ -27,9 +27,9 @@ The work is batched as about ten pull requests, one per repo and purpose, becaus
 | 3 | plant | Surface and help: internals unexported, the cross-package name clashes resolved, examples on the most-used help pages, a real `Control` page, and the README | Tiers from 1 |
 | 4 | odelia | README, a methods and references article, a citation file, the duplicate setters unexported, and a plant job in CI | Nothing |
 | 5 | phylloptim | README with an install line, a citation file, and a plant job in CI | Nothing |
-| 6 | regnans | plant pinned by tag, `trait_matrix` renamed, and one worked example from a plant run to an attractor | 10 for the tag |
+| 6 | regnans | plant pinned by tag, `trait_matrix` renamed, the README's `@v1.0.0` line removed, and one worked example from a plant run to an attractor | 10 for the tag |
 | 7 | plantpress | plant pinned by tag, and one worked example | 10 for the tag |
-| 8 | overstorey | The family page, an install block for the whole set, a "start here" path and "which model should I use" | 3 for names |
+| 8 | overstorey | The family page, an install block for the whole set that leaves one known plant in the library, a "start here" path and "which model should I use"; every guide names the packages it uses and calls no internal function | 3 for names |
 | 9 | overstorey | Guides for a failed or slow run, events, and stochastic runs | 3 for names |
 | 10 | plant | The release: `develop` to `master`, migration notes, the reference site, then tags on odelia, phylloptim and plant; regnans and plantpress are tagged once 6 and 7 pin to plant's tag | 1 to 5, 8 |
 
@@ -57,9 +57,28 @@ The top-level verbs in plant (`run()`, `scenario()`, `tidy()`, `landscape()`) ar
 
 **It is not clear how to get involved.** No repo has a CONTRIBUTING file or a code of conduct, and there is nowhere to ask a question. The rules exist, but in `AGENTS.md` files and in this repo's governance pages, which are written for the core team and its agents.
 
+### What happened when the instructions were followed
+
+The published instructions were then followed literally in an empty R library: `guides/install.qmd`, the code of the `first-individual`, `patch-dynamics` and `emergent-properties` guides, and the regnans and plantpress READMEs.
+
+**Each install silently replaces plant.** Because every package names its own plant in `Remotes`, a newcomer who follows the instructions in order is moved to a different plant at each step, and nothing says so.
+
+| Step | plant left in the library | odelia |
+|---|---|---|
+| Install plant | Head of `develop` | 0.12.10 |
+| Install fieldtrial, as the install guide instructs | `b85beb26`, the commit fieldtrial pins | 0.12.10 |
+| Install regnans, as its README instructs | Head of `develop` again, since regnans follows `plant@develop` | 0.12.10 |
+| Install plantpress, as its README instructs | `efc4b49a`, the commit plantpress pins, 11 commits behind `develop` | Downgraded to 0.12.7 |
+
+The newcomer therefore ends on an older plant and an older odelia than the ones first installed. regnans still loaded afterwards, but the user cannot tell which plant is running. Only plantpress's README warns of the replacement. This is the plainest case for releasing the family as a set and pinning on tags.
+
+The smaller stalls were these. The first guide calls `deSolve::lsoda()` without saying to install deSolve, which is not among plant's dependencies, and ggplot2 was missing when a later chunk needed it. Three guides (`emergent-properties`, `patch-dynamics`, `initialising-a-patch`) call the internal functions `plant:::trapezium` and `plant:::pad_list_to_array`. `emergent-properties` runs but warns four times that labels were truncated. The regnans README has install lines and no first example, and a guessed first call failed.
+
+What worked is worth recording too. The install guide's check passed, and all three guides ran in full once deSolve and ggplot2 were installed, each in about a second. plantpress's first example ran in 15 seconds and wrote a stand report, peaking at 5.7 GB of memory. A first install of plant, odelia, phylloptim and fieldtrial from source took 8.7 minutes, most of it CRAN dependencies, with a further 3.4 minutes for regnans and 76 seconds for plantpress.
+
 ### Suggestions, in order of value
 
-1. Release the family as a set: tag all five packages together, pin on tags only, and add a CI job that installs the set into an empty library and runs the first guide.
+1. Release the family as a set: tag all five packages together, pin on tags only (fieldtrial's pin included), and add a CI job that installs the set into an empty library, runs the first guide, and fails if any later install changes the plant already there.
 2. Write one family page with a diagram, put it on overstorey's front page and link it from every README, with a "start here" path and a "which model should I use" page.
 3. Rewrite the plant, odelia and phylloptim READMEs to one screen each: who it is for, why this and not the alternative, a short quickstart, where to go next.
 4. Put examples on the twenty most-used help pages, and generate a `Control` page (field, meaning, unit, default, when to change it) from the source so that it cannot drift.
@@ -105,4 +124,4 @@ Roughly a third of the effort adds capability and refactors around it, a third r
 
 ## How the review was done, and its limits
 
-Twelve narrow, read-only reviews by AI agents, one question each, with the specific claims above checked by hand against the files; one reviewer claim that did not hold was dropped. Commit categories come from subject lines, so shares are good to a few points. Judgements about naming are opinions. The assessment of #916 is a read of its design that reproduced none of its numbers.
+Twelve narrow, read-only reviews by AI agents, one question each, with the specific claims above checked by hand against the files; one reviewer claim that did not hold was dropped. A thirteenth agent then ran the install guide, three guides and two READMEs in an empty library, and its findings were checked against the guide text and the library it built; it did not test the tagged-release install or the later plantpress examples. Commit categories come from subject lines, so shares are good to a few points. Judgements about naming are opinions. The assessment of #916 is a read of its design that reproduced none of its numbers.
