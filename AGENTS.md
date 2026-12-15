@@ -226,10 +226,7 @@ See `governance/release-playbooks.md` for the step-by-step versions of these.
 
 ## Governance (in this repo)
 
-> **New capability is held until the family is released** (decided 2026-12-15). Do not start a new
-> model, process, runner or analysis in any family repo until the release is tagged; fixes,
-> documentation and the release work continue. The decision, its reasons and the order of work are
-> in [`reviews/2026-12-family-review.md`](reviews/2026-12-family-review.md).
+> **New capability is held until the family is released** (decided 2026-12-15). Do not start a new model, process, runner or analysis in any family repo until the release is tagged; fixes, documentation and the release work continue. The decision, its reasons and the order of work are in [`reviews/2026-12-family-review.md`](reviews/2026-12-family-review.md).
 
 - [`dependencies.yml`](dependencies.yml) — machine-readable package graph + cross-boundary artifacts.
 - [`governance/labels.yml`](governance/labels.yml) — the family label taxonomy (single source of truth).
