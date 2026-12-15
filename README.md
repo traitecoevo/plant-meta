@@ -23,6 +23,9 @@ and the shared label/triage conventions.
 | [`governance/triage.md`](governance/triage.md) | Contribution + triage discipline; open scope questions. |
 | [`governance/commit-messages.md`](governance/commit-messages.md) | Squash merge makes the PR title + body the permanent commit message — what belongs there, and what belongs in a PR comment instead. |
 | [`governance/model-robustness.md`](governance/model-robustness.md) | What a model should represent (zero growth, shutdown) vs. refuse (physically unrealistic states); what a failure message must contain. |
+| [`governance/accuracy-contract.md`](governance/accuracy-contract.md) | The accuracy the family's outputs are held to (about 1%, with differences below 1e-4 treated as noise), the tolerance each level of solve takes from that budget, and the three kinds of numeric test. |
+| [`governance/support-tiers.md`](governance/support-tiers.md) | Which models and ways of running are supported and which are experimental, and how a numerical issue in each tier is handled. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | For newcomers: how to ask a question, report a problem or propose a change in any family repo. |
 | [`reviews/2026-12-family-review.md`](reviews/2026-12-family-review.md) | Review of the family from a user's side and of why numerical fixes keep coming; the decisions taken and the order of work that follows. |
 
 ## Scope

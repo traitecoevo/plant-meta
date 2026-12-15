@@ -244,3 +244,6 @@ See `governance/release-playbooks.md` for the step-by-step versions of these.
 - [`governance/model-robustness.md`](governance/model-robustness.md) — what a model should represent
   (zero growth, hydraulic shutdown) vs. refuse (physically unrealistic states), and what a failure
   message has to contain.
+- [`governance/accuracy-contract.md`](governance/accuracy-contract.md) — the accuracy the family's outputs are held to (about 1% on a stand's offspring production and fitness; differences below about 1e-4 are noise), the tolerance each level of solve takes from that budget, and the three kinds of numeric test. **A test that forces reference values to be regenerated is loosened to the contract in the same pull request.**
+- [`governance/support-tiers.md`](governance/support-tiers.md) — which models and ways of running are supported and which are experimental. A numerical issue in the experimental tier is triaged, not fixed on discovery.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — the newcomer's page: how to ask, report and propose.
