@@ -34,7 +34,7 @@ A run is supported only when its model and everything it uses are supported. TF2
 | The seed-rain equilibrium | Supported | regnans's equilibrium solve, for FF16 and TF24 |
 | Stand gradients, for every model | Experimental | `stand_gradient()`, `node_census_gradient()` |
 | The stochastic runner | Experimental | `run(method = "stochastic")` |
-| Landscapes | Experimental | `landscape()`, and the landscape graph of [plant #916](https://github.com/traitecoevo/plant/pull/916) |
+| Landscapes | Experimental | `landscape()`, and the landscape graph of [plant #916](https://github.com/traitecoevo/plant/pull/916). The graph is not held to finite patches: under a partial disturbance its offspring production and mean height differ from theirs by several standard errors (decided 2026-12-16) |
 | The continuous patch | Experimental | `Control(absorb_epsilon = )`, `run_until_converged()`, `fixed_point_fitness()`, and [plant #944](https://github.com/traitecoevo/plant/pull/944) |
 | Fixed-step Euler | Experimental | `Control(fixed_time_step = )` |
 | PPA shading | Experimental | `Control(shading_model = "ppa")` |
