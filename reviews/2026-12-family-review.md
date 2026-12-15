@@ -113,7 +113,7 @@ Roughly a third of the effort adds capability and refactors around it, a third r
 1. **Write the accuracy contract and re-base the tests on it.** One page here: which outputs matter and to what accuracy (stand offspring production and fitness to about 1% is the figure already in use), and the tolerance each level receives from that budget. Every numeric expectation is then one of three kinds: an identity, which stays tight; accuracy against an independent reference, held to the budget; or a regression snapshot, held to a few times the solver's tolerance on every platform. Tests move to those kinds as they are touched, not in a sweep.
 2. **Gate on real use**, as in the second pull request above.
 3. **Declare a supported core and an experimental tier.** A numerical issue in the experimental tier is triaged against whether a planned analysis needs it and whether it moves an output by more than the budget, and is not fixed on discovery.
-4. **Hold new capability until the family is released.**
+4. **Hold new capability until the family is released.** One exception, decided 2026-12-16: TF24's soil water, which is recent and is costing the most time, is open to redesign, both the column and its coupling to root uptake. On fieldtrial's alpine ash set the solver holds November to April to one-day steps at the stability edge of that coupling, so the aim is a soil that responds smoothly at the step the plants need.
 5. **Enforce the robustness rules mechanically**: a check that fails on a new clamp in rate code unless it is on the allow-list, and a sweep of automatic against finite-difference derivatives across the parameter range as the test that a model is differentiable.
 
 ## The open pull requests in plant
