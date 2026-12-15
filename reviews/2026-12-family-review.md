@@ -10,22 +10,28 @@ About a third of merged work since August has been numerical repair. The fixes a
 
 ## Decisions
 
-Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Three points are still his to confirm, because each constrains other work: the accuracy figure in the contract (block A), which models and runners are supported and which experimental (block A), and whether new capability is held until the release (block F).
+Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Three points are still his to confirm, because each constrains other work: the accuracy figure in the contract, which models and runners are supported and which experimental (both in the first pull request below), and whether new capability is held until the release.
 
 One conclusion is a decision not to do something: **odelia is not to be replaced by an external integrator.** Its own fixes were about a dozen commits, mostly already paid, and most of the churn is specific to the model, so no library would remove it. The open question in odelia is narrower, namely how the stiff soil subsystem is stepped.
 
 ## Order of work
 
-The work falls into six blocks, about 45 to 55 pull requests in all, and six to eight working weeks if new capability is held. Blocks A and B come first because they stop the churn at its source, and block C depends on A.
+The work is batched as about ten pull requests, one per repo and purpose, because the limit is the maintainer's reading time and not the number of changes that can be made. The first two stop the churn at its source and come first; the last is the release.
 
-| Block | What | Size | Depends on |
+| # | Repo | One pull request that does | Depends on |
 |---|---|---|---|
-| A. Set the standard | The accuracy contract; supported and experimental tiers; fused multiply-add off in every package | One page, two decisions, three small PRs | Nothing |
-| B. Gate on real use | The robustness sweep and the fieldtrial attempt-count harness on a CI schedule with thresholds; a plant job on odelia and phylloptim PRs; a regnans and plantpress smoke job on plant's; a check that fails on a new clamp in rate code | 6 to 8 PRs | Nothing |
-| C. Re-base the tests | Sort the tight numeric expectations into identities, accuracy checks and snapshots, in plant, phylloptim and odelia | 8 to 11 PRs | A |
-| D. Trim the surface | Unexport internals; resolve the four cross-package name clashes; examples on the twenty most-used help pages; a real `Control` page | 8 to 9 PRs | Tiers from A |
-| E. Documentation | Three READMEs; a family page; "which model"; six guides; methods and citation; CONTRIBUTING; pkgdown from `develop` | About 16 PRs | D for names |
-| F. Release | plant #916 landed as experimental with its reference tests; `develop` to `master`; tags on all five packages; an install job in CI; migration notes | 5 to 6 PRs | A to E |
+| 1 | plant-meta | The accuracy contract, the supported and experimental tiers, and a family CONTRIBUTING page | Nothing |
+| 2 | plant | The gate on real use: the robustness sweep and the fieldtrial attempt-count harness on a CI schedule with thresholds, fused multiply-add off, a check that fails on a new clamp in rate code, and one cross-platform baseline held to the contract's tolerance | 1 |
+| 3 | plant | Surface and help: internals unexported, the cross-package name clashes resolved, examples on the most-used help pages, a real `Control` page, and the README | Tiers from 1 |
+| 4 | odelia | README, a methods and references article, a citation file, the duplicate setters unexported, and a plant job in CI | Nothing |
+| 5 | phylloptim | README with an install line, a citation file, and a plant job in CI | Nothing |
+| 6 | regnans | plant pinned by tag, `trait_matrix` renamed, and one worked example from a plant run to an attractor | 10 for the tag |
+| 7 | plantpress | plant pinned by tag, and one worked example | 10 for the tag |
+| 8 | overstorey | The family page, an install block for the whole set, a "start here" path and "which model should I use" | 3 for names |
+| 9 | overstorey | Guides for a failed or slow run, events, and stochastic runs | 3 for names |
+| 10 | plant | The release: `develop` to `master`, migration notes, the reference site, then tags on odelia, phylloptim and plant; regnans and plantpress are tagged once 6 and 7 pin to plant's tag | 1 to 5, 8 |
+
+Two choices keep the list this short. **The tests are not re-based in a sweep.** The contract becomes a rule instead: when a test forces reference values to be regenerated, that test is loosened to the contract's tolerance in the same pull request, so the tight pins retire as they are touched. And the guides on gradients and fitness, the regnans algorithms page and the plantpress gallery wait until after the release. plant #916 and #944 are already open and are not counted.
 
 Three design questions are deliberately outside this list, because each is a project of two to six weeks that should begin with a design session and follow the release: stepping the stiff soil subsystem implicitly, making the leaf solve smooth and stateless with a tolerance tied to the ODE's, and one driver for run, replay and gradient. Soil comes first of the three, since it is the measured cost in fieldtrial runs.
 
@@ -37,7 +43,7 @@ The top-level verbs in plant (`run()`, `scenario()`, `tidy()`, `landscape()`) ar
 
 ### What a newcomer meets
 
-**The packages do not yet connect as one thing.** plant's default branch is `develop` and its last release is v2.0.0 from February 2021, which predates odelia and phylloptim. `develop` pins odelia exactly by tag and phylloptim exactly by commit, and it changed one of those pins 31 times between October and mid-December. regnans follows `plant@develop` unpinned, and plantpress pins a plant commit that is already behind. regnans and plantpress have no tags. The install guide installs plant alone and offers `@v2.0.0`; the plant and regnans READMEs offer `@v1.0.0`, a tag regnans does not have. Four names are exported by two packages each: `trait_matrix` by plant and regnans, and `Leaf`, `model_registry` and `registry_values` by plant and phylloptim. No page explains what each package is for and how they fit; overstorey's front page and guide index do not mention odelia, phylloptim, regnans or plantpress. plant's reference site is deployed from `master`, so it shows the 2021 interface.
+**The packages do not yet connect as one thing.** plant's default branch is `develop` and its last release is v2.0.0 from February 2021, which predates odelia and phylloptim. `develop` pins odelia exactly by tag and phylloptim exactly by commit, and it changed one of those pins in 27 commits between October and mid-December. regnans follows `plant@develop` unpinned, and plantpress pins a plant commit that is already behind. regnans and plantpress have no tags. The install guide installs plant alone and offers `@v2.0.0`; the plant and regnans READMEs offer `@v1.0.0`, a tag regnans does not have. Four names are exported by two packages each: `trait_matrix` by plant and regnans, and `Leaf`, `model_registry` and `registry_values` by plant and phylloptim. No page explains what each package is for and how they fit; overstorey's front page and guide index do not mention odelia, phylloptim, regnans or plantpress. plant's reference site is deployed from `master`, so it shows the 2021 interface.
 
 **The pitch is buried.** plant's README does not say what is new since the 2016 paper and opens with a caveat. odelia's opens on a feature list and a demonstration system, and the reason to choose it over deSolve or CVODE arrives late. phylloptim's runs to 667 lines across R, C++, Python and benchmarks, and has no R install line. Only plant has a citation file, and it cites the 2021 release.
 
@@ -83,8 +89,8 @@ Roughly a third of the effort adds capability and refactors around it, a third r
 
 ### Suggestions, in order of value
 
-1. **Write the accuracy contract and re-base the tests on it.** One page here: which outputs matter and to what accuracy (stand offspring production and fitness to about 1% is the figure already in use), and the tolerance each level receives from that budget. Then sort every numeric expectation into identities, which stay tight; accuracy against an independent reference, held to the budget; and regression snapshots, held to a few times the solver's tolerance on every platform.
-2. **Gate on real use**, as in block B.
+1. **Write the accuracy contract and re-base the tests on it.** One page here: which outputs matter and to what accuracy (stand offspring production and fitness to about 1% is the figure already in use), and the tolerance each level receives from that budget. Every numeric expectation is then one of three kinds: an identity, which stays tight; accuracy against an independent reference, held to the budget; or a regression snapshot, held to a few times the solver's tolerance on every platform. Tests move to those kinds as they are touched, not in a sweep.
+2. **Gate on real use**, as in the second pull request above.
 3. **Declare a supported core and an experimental tier.** A numerical issue in the experimental tier is triaged against whether a planned analysis needs it and whether it moves an output by more than the budget, and is not fixed on discovery.
 4. **Hold new capability until the family is released.**
 5. **Enforce the robustness rules mechanically**: a check that fails on a new clamp in rate code unless it is on the allow-list, and a sweep of automatic against finite-difference derivatives across the parameter range as the test that a model is differentiable.
