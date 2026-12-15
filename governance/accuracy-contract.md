@@ -17,13 +17,13 @@ The model is a stack of nested solves, so the 1% is shared among them. An inner 
 | Leaf solve | None: run to rounding | `collar_root_tol = 1e-12`, `ci_root_tol = 1e-13` | `phylloptim`, `inst/include/phylloptim/leaf.hpp` |
 | ODE | 1e-4 | `ode_tol_rel = ode_tol_abs = 1e-5`, in the RMS norm | `plant`, `src/control.cpp` |
 | Node schedule | 5e-3 | `schedule_eps = 2e-2`, with refinement on | `plant`, `src/control.cpp` |
-| Seed-rain fixed point | 1e-3 | `equilibrium_eps = 1e-5`, on a node schedule frozen between iterations | `regnans`, `R/community_demography.R` |
+| Seed-rain fixed point | 1e-3 | `equilibrium_eps = 1e-5` | `regnans`, `R/community_demography.R` |
 
 The remaining 4e-3 or so is headroom for what the table leaves out, such as quadrature over the crown. Two rules govern any tolerance it does not name.
 
 **A solve whose result is differenced or differentiated runs to rounding and takes no share.** The leaf solve sits inside every rate, so where it stops appears to the ODE as roughness and to a gradient as error. For the same reason `offspring_height_tol` is 1e-12: fitness magnifies that root-find's error by an elasticity of about 250 in FF16. (`GSS_tol_abs` and `ci_abs_tol`, both 1e-3 on `Control`, are not the leaf's tolerance; they reach only the golden-section fallback and the Medlyn route.)
 
-**No solve stops tighter than the noise of the level inside it.** An iteration over runs that each choose their own steps cannot converge below about 1e-4, so a tighter tolerance is used only where the schedule is frozen, as regnans freezes it within each round of its equilibrium solve.
+**No solve stops tighter than the noise of the level inside it.** An iteration over runs that each choose their own steps and schedule inherits their noise, so its tolerance is no tighter than the floor unless the schedule is frozen for the iteration, as regnans freezes it within each round of TF24's Newton solve.
 
 ## Three kinds of numeric test
 
@@ -41,4 +41,4 @@ A snapshot shows that a number moved and not that it was right, so a test is bet
 
 ## Where the code stands
 
-On a local build of plant's `develop` (2026-12-15, macOS arm64, one species), the ODE level costs FF16 2e-6 and the refined schedule costs FF16 1.4e-3 and K93 5e-4, against the tightest run tried. Without refinement the default schedule costs FF16 9.6e-3, the whole budget, which is why the figure is stated for a refined schedule. Three things are not yet in line: TF24 is unmeasured, and its `ode_tol_scale_soil = 3` is recorded only as moving offspring by under 1%; plant's default baseline is held to 1e-12 on macOS arm64 alone; and many expectations are far tighter than their kind allows. The gate in plant's CI, the second pull request in [the December 2026 review](../reviews/2026-12-family-review.md), measures every supported model and replaces the baseline, and the rule above retires the rest.
+On a local build of plant's `develop` (2026-12-15, macOS arm64, one species), the ODE level costs FF16 2e-6 and the refined schedule costs FF16 1.4e-3 and K93 5e-4, against the tightest run tried. Without refinement the default schedule costs FF16 9.6e-3, the whole budget, which is why the figure is stated for a refined schedule. Four things are not yet in line: TF24 is unmeasured, and its `ode_tol_scale_soil = 3` is recorded only as moving offspring by under 1%; plant's default baseline is held to 1e-12 on macOS arm64 alone; regnans iterates FF16's seed rain to 1e-5 while refining the schedule at every run, which is tighter than the floor; and many expectations are far tighter than their kind allows. The gate in plant's CI, the second pull request in [the December 2026 review](../reviews/2026-12-family-review.md), measures every supported model and replaces the baseline, and the rule above retires the rest.
