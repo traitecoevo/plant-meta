@@ -10,7 +10,7 @@ About a third of merged work since August has been numerical repair. The fixes a
 
 ## Decisions
 
-Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Two points are still his to confirm, because each constrains other work: the accuracy figure in the contract, and which models and runners are supported and which experimental (both in the first pull request below).
+Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Two points were left for him to confirm, because each constrains other work, and he decided both on 2026-12-15. The accuracy figure is about 1% on a stand's offspring production and fitness, with relative differences below about 1e-4 treated as noise ([`governance/accuracy-contract.md`](../governance/accuracy-contract.md)). FF16, K93 and TF24 are supported on the deterministic runner, with schedule refinement, resumed runs, threads, event actions, invasion fitness from `run_mutant()` and regnans's seed-rain equilibrium; TF24f, TF24t, TF24w, stand gradients, the stochastic runner, landscapes, the continuous patch, fixed-step Euler and PPA shading are experimental ([`governance/support-tiers.md`](../governance/support-tiers.md)). Because event actions are supported, the gate in the second pull request below has to include a harvest and a pulsed-rain case.
 
 **New capability is held until the family is released** (decided 2026-12-15). Until the release in the last pull request below is tagged, no new model, process, runner or analysis is started in any family repo, and the open capability epics stay parked. Work that continues: the ten pull requests below, fixes to what exists, documentation, and the two capability pull requests already open in plant (#916 and #944), which finish on the conditions given for them at the end of this page.
 
@@ -22,7 +22,7 @@ The work is batched as about ten pull requests, one per repo and purpose, becaus
 
 | # | Repo | One pull request that does | Depends on |
 |---|---|---|---|
-| 1 | plant-meta | The accuracy contract, the supported and experimental tiers, and a family CONTRIBUTING page | Nothing |
+| 1 | plant-meta | The accuracy contract, the supported and experimental tiers, and a family CONTRIBUTING page. **Done**: [`accuracy-contract.md`](../governance/accuracy-contract.md), [`support-tiers.md`](../governance/support-tiers.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Nothing |
 | 2 | plant | The gate on real use: the robustness sweep and the fieldtrial attempt-count harness on a CI schedule with thresholds, fused multiply-add off, a check that fails on a new clamp in rate code, and one cross-platform baseline held to the contract's tolerance | 1 |
 | 3 | plant | Surface and help: internals unexported, the cross-package name clashes resolved, examples on the most-used help pages, a real `Control` page, and the README | Tiers from 1 |
 | 4 | odelia | README, a methods and references article, a citation file, the duplicate setters unexported, and a plant job in CI | Nothing |

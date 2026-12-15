@@ -63,6 +63,12 @@ physically unrealistic state should fail rather than be continued from. The deci
 a failure message has to contain, and the questions to ask in review are in
 [`model-robustness.md`](model-robustness.md).
 
+## Numerical issues (what is held to what)
+
+The family's outputs are held to the figures in [`accuracy-contract.md`](accuracy-contract.md): about 1% on a stand's offspring production and fitness, with relative differences below about 1e-4 treated as noise. A report that two results differ by less than the floor is closed with that explanation, and a pull request that regenerates a test's reference values also gives the test the tolerance its kind takes under the contract.
+
+Which tier the issue is in decides what happens next, and the tiers are listed in [`support-tiers.md`](support-tiers.md). In the supported tier a numerical defect is a `bug` and is fixed when found. In the experimental tier it is triaged against two questions, whether a planned analysis needs the feature and whether the issue moves a supported output by more than the contract's budget; if neither holds, the issue is recorded, moved to Backlog and left.
+
 ## Source-of-truth reminders (don't fight the architecture)
 
 - The forest model engine → **plant**. Don't fork the model downstream.
