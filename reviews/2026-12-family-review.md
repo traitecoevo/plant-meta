@@ -14,6 +14,8 @@ Daniel's response to the suggestions below, on 2026-12-15, was that he likes all
 
 **New capability is held until the family is released** (decided 2026-12-15). Until the release in the last pull request below is tagged, no new model, process, runner or analysis is started in any family repo, and the open capability epics stay parked. Work that continues: the ten pull requests below, fixes to what exists, documentation, and the two capability pull requests already open in plant (#916 and #944), which finish on the conditions given for them at the end of this page.
 
+**TF24's soil-water coupling is fixed before the release** (decided 2026-12-16). [plant #954](https://github.com/traitecoevo/plant/issues/954) records that in dry summers the explicit coupling between root uptake and the soil holds TF24 runs at one-day steps for stability, not accuracy, which Daniel judged disabling for real use. So the release ([plant #955](https://github.com/traitecoevo/plant/pull/955) and what follows it) waits for the fix, and the soil design question below moves ahead of the release rather than after it. A prototype that carries uptake's dependence on soil water into odelia's soil substeps (design A, with the full 5x5 matrix) cut fieldtrial's alpine ash from 18,415 to 7,915 attempts with offspring within 0.03% of a tight reference; its patch and scripts are kept outside any repo until the fix is built. The fix touches odelia as well as plant, so odelia needs a release after 0.13.0 and plant 3.0.0 pins that one; it moves TF24 numbers by more than the contract's 1e-4 snapshot tolerance, so it carries a TF24 re-bless, and whether it bumps TF24's scientific version is Daniel's call.
+
 One conclusion is a decision not to do something: **odelia is not to be replaced by an external integrator.** Its own fixes were about a dozen commits, mostly already paid, and most of the churn is specific to the model, so no library would remove it. The open question in odelia is narrower, namely how the stiff soil subsystem is stepped.
 
 ## Order of work
@@ -35,7 +37,7 @@ The work is batched as about ten pull requests, one per repo and purpose, becaus
 
 Two choices keep the list this short. **The tests are not re-based in a sweep.** The contract becomes a rule instead: when a test forces reference values to be regenerated, that test is loosened to the contract's tolerance in the same pull request, so the tight pins retire as they are touched. And the guides on gradients and fitness, the regnans algorithms page and the plantpress gallery wait until after the release. plant #916 and #944 are already open and are not counted.
 
-Three design questions are deliberately outside this list, because each is a project of two to six weeks that should begin with a design session and follow the release: stepping the stiff soil subsystem implicitly, making the leaf solve smooth and stateless with a tolerance tied to the ODE's, and one driver for run, replay and gradient. Soil comes first of the three, since it is the measured cost in fieldtrial runs.
+Three design questions are deliberately outside this list, because each is a project of two to six weeks that should begin with a design session and follow the release: stepping the stiff soil subsystem implicitly (since moved ahead of the release, above), making the leaf solve smooth and stateless with a tolerance tied to the ODE's, and one driver for run, replay and gradient. Soil comes first of the three, since it is the measured cost in fieldtrial runs.
 
 ## Part 1: the user's side
 
