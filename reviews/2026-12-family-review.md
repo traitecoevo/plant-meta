@@ -10,7 +10,9 @@ About a third of merged work since August has been numerical repair. The fixes a
 
 ## Decisions
 
-Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Three points are still his to confirm, because each constrains other work: the accuracy figure in the contract, which models and runners are supported and which experimental (both in the first pull request below), and whether new capability is held until the release.
+Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Two points are still his to confirm, because each constrains other work: the accuracy figure in the contract, and which models and runners are supported and which experimental (both in the first pull request below).
+
+**New capability is held until the family is released** (decided 2026-12-15). Until the release in the last pull request below is tagged, no new model, process, runner or analysis is started in any family repo, and the open capability epics stay parked. Work that continues: the ten pull requests below, fixes to what exists, documentation, and the two capability pull requests already open in plant (#916 and #944), which finish on the conditions given for them at the end of this page.
 
 One conclusion is a decision not to do something: **odelia is not to be replaced by an external integrator.** Its own fixes were about a dozen commits, mostly already paid, and most of the churn is specific to the model, so no library would remove it. The open question in odelia is narrower, namely how the stiff soil subsystem is stepped.
 
