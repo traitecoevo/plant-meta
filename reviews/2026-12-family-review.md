@@ -26,7 +26,7 @@ The work is batched as about ten pull requests, one per repo and purpose, becaus
 | 2 | plant | The gate on real use: the robustness sweep and the fieldtrial attempt-count harness on a CI schedule with thresholds, fused multiply-add off, a check that fails on a new clamp in rate code, and one cross-platform baseline held to the contract's tolerance | 1 |
 | 3 | plant | Surface and help: internals unexported, the cross-package name clashes resolved, examples on the most-used help pages, a real `Control` page, and the README | Tiers from 1 |
 | 4 | odelia | README, a methods and references article, a citation file, the duplicate setters unexported, and a plant job in CI | Nothing |
-| 5 | phylloptim | README with an install line, a citation file, and a plant job in CI | Nothing |
+| 5 | phylloptim | README with an install line, a citation file, and a plant job in CI. **In review**: [phylloptim #296](https://github.com/traitecoevo/phylloptim/pull/296); the plant job runs plant's leaf and TF24 test files against the pull request's phylloptim | Nothing |
 | 6 | regnans | plant pinned by tag, `trait_matrix` renamed, the README's `@v1.0.0` line removed, and one worked example from a plant run to an attractor | 10 for the tag |
 | 7 | plantpress | plant pinned by tag, and one worked example | 10 for the tag |
 | 8 | overstorey | The family page, an install block for the whole set that leaves one known plant in the library, a "start here" path and "which model should I use"; every guide names the packages it uses and calls no internal function | 3 for names |
