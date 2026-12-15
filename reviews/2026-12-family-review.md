@@ -1,0 +1,108 @@
+# Family review, December 2026: the user's side, and why numerical fixes keep coming
+
+Reviewed 2026-12-15 across `odelia`, `phylloptim`, `plant`, `regnans`, `plantpress` and `overstorey`, at the heads of their default branches on that day. This page records what was found, what was decided, and the order of work that follows from it. It is the plan of record for that work until the items are filed as issues; when they are, link them here and let the issues carry the detail.
+
+## Summary
+
+From a user's side the family is strong underneath and weak at the door. The model, the derivations and the top-level verbs are good, but there is no released, installable, citable set of the family, the front pages do not say who each package is for, and the documentation stops where the last three months of capability begin.
+
+About a third of merged work since August has been numerical repair. The fixes are not scattered bugs: they come from gradients and new modes being layered onto a stack of nested solves that has no stated accuracy target, that is tested against numbers far tighter than its own tolerances, and that is never run on realistic cases before a change merges. The remedy is therefore a written accuracy contract, a gate in CI that resembles real use, and a release of what exists before more capability is added.
+
+## Decisions
+
+Daniel's response to the suggestions below, on 2026-12-15, was that he likes all of them. They are recorded here as adopted in principle. Two points are still his to confirm, because each constrains other work: the accuracy figure in the contract, and which models and runners are supported and which experimental (both in the first pull request below).
+
+**New capability is held until the family is released** (decided 2026-12-15). Until the release in the last pull request below is tagged, no new model, process, runner or analysis is started in any family repo, and the open capability epics stay parked. Work that continues: the ten pull requests below, fixes to what exists, documentation, and the two capability pull requests already open in plant (#916 and #944), which finish on the conditions given for them at the end of this page.
+
+One conclusion is a decision not to do something: **odelia is not to be replaced by an external integrator.** Its own fixes were about a dozen commits, mostly already paid, and most of the churn is specific to the model, so no library would remove it. The open question in odelia is narrower, namely how the stiff soil subsystem is stepped.
+
+## Order of work
+
+The work is batched as about ten pull requests, one per repo and purpose, because the limit is the maintainer's reading time and not the number of changes that can be made. The first two stop the churn at its source and come first; the last is the release.
+
+| # | Repo | One pull request that does | Depends on |
+|---|---|---|---|
+| 1 | plant-meta | The accuracy contract, the supported and experimental tiers, and a family CONTRIBUTING page | Nothing |
+| 2 | plant | The gate on real use: the robustness sweep and the fieldtrial attempt-count harness on a CI schedule with thresholds, fused multiply-add off, a check that fails on a new clamp in rate code, and one cross-platform baseline held to the contract's tolerance | 1 |
+| 3 | plant | Surface and help: internals unexported, the cross-package name clashes resolved, examples on the most-used help pages, a real `Control` page, and the README | Tiers from 1 |
+| 4 | odelia | README, a methods and references article, a citation file, the duplicate setters unexported, and a plant job in CI | Nothing |
+| 5 | phylloptim | README with an install line, a citation file, and a plant job in CI | Nothing |
+| 6 | regnans | plant pinned by tag, `trait_matrix` renamed, and one worked example from a plant run to an attractor | 10 for the tag |
+| 7 | plantpress | plant pinned by tag, and one worked example | 10 for the tag |
+| 8 | overstorey | The family page, an install block for the whole set, a "start here" path and "which model should I use" | 3 for names |
+| 9 | overstorey | Guides for a failed or slow run, events, and stochastic runs | 3 for names |
+| 10 | plant | The release: `develop` to `master`, migration notes, the reference site, then tags on odelia, phylloptim and plant; regnans and plantpress are tagged once 6 and 7 pin to plant's tag | 1 to 5, 8 |
+
+Two choices keep the list this short. **The tests are not re-based in a sweep.** The contract becomes a rule instead: when a test forces reference values to be regenerated, that test is loosened to the contract's tolerance in the same pull request, so the tight pins retire as they are touched. And the guides on gradients and fitness, the regnans algorithms page and the plantpress gallery wait until after the release. plant #916 and #944 are already open and are not counted.
+
+Three design questions are deliberately outside this list, because each is a project of two to six weeks that should begin with a design session and follow the release: stepping the stiff soil subsystem implicitly, making the leaf solve smooth and stateless with a tolerance tied to the ODE's, and one driver for run, replay and gradient. Soil comes first of the three, since it is the measured cost in fieldtrial runs.
+
+## Part 1: the user's side
+
+### What works
+
+The top-level verbs in plant (`run()`, `scenario()`, `tidy()`, `landscape()`) are intuitive. The theory pages in overstorey derive the size-structured model, the characteristic method, the stepping, the canopy and the TF24 leaf and soil equations, and phylloptim's `the-models` vignette does the same for the leaf. regnans and plantpress call only exported plant functions, so the R-level hand-offs are clean.
+
+### What a newcomer meets
+
+**The packages do not yet connect as one thing.** plant's default branch is `develop` and its last release is v2.0.0 from February 2021, which predates odelia and phylloptim. `develop` pins odelia exactly by tag and phylloptim exactly by commit, and it changed one of those pins in 27 commits between October and mid-December. regnans follows `plant@develop` unpinned, and plantpress pins a plant commit that is already behind. regnans and plantpress have no tags. The install guide installs plant alone and offers `@v2.0.0`; the plant and regnans READMEs offer `@v1.0.0`, a tag regnans does not have. Four names are exported by two packages each: `trait_matrix` by plant and regnans, and `Leaf`, `model_registry` and `registry_values` by plant and phylloptim. No page explains what each package is for and how they fit; overstorey's front page and guide index do not mention odelia, phylloptim, regnans or plantpress. plant's reference site is deployed from `master`, so it shows the 2021 interface.
+
+**The pitch is buried.** plant's README does not say what is new since the 2016 paper and opens with a caveat. odelia's opens on a feature list and a demonstration system, and the reason to choose it over deSolve or CVODE arrives late. phylloptim's runs to 667 lines across R, C++, Python and benchmarks, and has no R install line. Only plant has a citation file, and it cites the 2021 release.
+
+**The documentation covers the 2016-era core and little beyond it.** In plant, 24 of 95 help pages have examples, and `run`, `scenario`, `base_parameters`, `add_strategies`, `fixed_point_fitness` and `stand_gradient` are not among them. `Control` is a generated stub with no fields, units or defaults. No guide covers stochastic runs, landscapes, events, gradients and fitness, the choice between FF16, K93, TF24, TF24f, TF24t and TF24w, or what to do when a run fails or is slow. regnans and plantpress have no vignette. Two pages are already wrong: the models index counts five models and omits TF24w, and the calibration guide says the fitness functions have left plant.
+
+**The numerical machinery is less documented than the model.** odelia's error-control rule, stiff stepper, event location and substepped coupling are described in NEWS and source only, as are stand gradients in plant and the solvers in regnans.
+
+**The exported surface is wider than a user needs.** plant exports 115 names, including quadrature and schedule classes, 24 model-class names, a pipe, a colour helper and old entry points. In odelia, 26 of 36 exports are procedural setters that duplicate the R6 classes. regnans exports 65 names, among them four toy harnesses. Names drift within packages too: `Control` beside `control()`, `census` beside `stand_census` and `node_census`, three `seq_*` helpers, and model codes used as prefixes in four styles.
+
+**It is not clear how to get involved.** No repo has a CONTRIBUTING file or a code of conduct, and there is nowhere to ask a question. The rules exist, but in `AGENTS.md` files and in this repo's governance pages, which are written for the core team and its agents.
+
+### Suggestions, in order of value
+
+1. Release the family as a set: tag all five packages together, pin on tags only, and add a CI job that installs the set into an empty library and runs the first guide.
+2. Write one family page with a diagram, put it on overstorey's front page and link it from every README, with a "start here" path and a "which model should I use" page.
+3. Rewrite the plant, odelia and phylloptim READMEs to one screen each: who it is for, why this and not the alternative, a short quickstart, where to go next.
+4. Put examples on the twenty most-used help pages, and generate a `Control` page (field, meaning, unit, default, when to change it) from the source so that it cannot drift.
+5. Cut the exported surface and resolve the four name clashes.
+6. Fill the guide gaps in the order users meet them: diagnosing a failed or slow run, events, stochastic runs, gradients and fitness, a regnans walk from a plant run to an attractor, a plantpress gallery. A guide becomes part of the definition of done for a capability PR.
+7. Add a methods and references article to odelia, citation files to odelia, phylloptim and regnans, and an algorithms page to regnans.
+8. Add a family CONTRIBUTING page and a questions route, short and written for a newcomer, linking to the governance detail.
+9. Deploy plant's reference site from `develop`, and render overstorey's guides against the released set in CI so that a stale page fails.
+
+## Part 2: why numerical fixes keep coming
+
+### What the record shows
+
+Counting from commit subjects, numerical fixes, guards, re-tolerancing and regenerated reference values make up 62 of 206 plant commits since August, 54 of 175 in phylloptim and 12 of 50 in odelia. Across the six repos since September, 140 of 403 commits are numerical, 93 are refactors, 75 add capability and 26 are user documentation. In plant the fixes sit in the TF24 family (about 39%), the shared solver and schedule (34%) and gradients (19%); FF16 and K93 have almost none of their own. Fixes add complexity, as refusals, counters, floors and options, about twice as often as they remove it. Nearly every defect was found downstream, by fieldtrial, regnans, plantpress or plant's use of the libraries, and not by the tests of the package that had it.
+
+### Five causes
+
+1. **Gradients were retrofitted onto a model built to run forward.** Whole-run reverse-mode differentiation needs every rate to be at least once continuously differentiable and the run to replay exactly. The model had clamps, `min` and `max`, hard bounds, events and hand-set shut states, and each became a defect once differentiated. This is the largest thread in both plant and phylloptim.
+2. **The model is a stack of nested approximations with no shared error budget.** The leaf optimum is a root-find inside every ODE rate, the ODE sits inside node refinement, which sits inside a seed-rain fixed point, with attractor solves and gradients on top. Each tolerance was set by hand and moved on its own, so the stopping noise of an inner solve appears to the level above as roughness.
+3. **The regression check is tighter than the numerics it guards.** plant's solver tolerance defaults to 1e-5, yet about 190 test lines hold values to 1e-10 or tighter and the default baseline is held to 1e-12 on one platform. Used as the regression check, such numbers turn each legitimate improvement into a round of regenerating reference values, and turn platform rounding into apparent bugs; fused multiply-add alone was met four separate times.
+4. **TF24 has non-smooth forms and a stiff soil that is stepped explicitly.** [`governance/model-robustness.md`](../governance/model-robustness.md) states the right rules, but they are prose that no test or CI job enforces, and they reached practice only in mid-November.
+5. **Nothing that resembles real use runs before a merge.** The robustness sweep is opt-in and no workflow turns it on, the fieldtrial harness is a script, and odelia and phylloptim changes are never run against plant before they merge.
+
+Behind all five is pace. plant merged 133 pull requests in November, and capability arrived faster than it was hardened; each new mode multiplies the combinations of model, runner, gradient route and events that must all be right.
+
+### Is the effort in the right place?
+
+Roughly a third of the effort adds capability and refactors around it, a third repairs the numerics of that capability, and about 6% goes to what a user reads. plant has not released since 2021, and every open plant issue is internal or new capability. The science this serves, calibrated TF24 at field sites and trait evolution, needs a frozen, validated, citable model more than it needs the next mode. The fixing has mostly been the right work done at the wrong level, symptom by symptom and without a stated standard, and the mix has been short on consolidation and release.
+
+### Suggestions, in order of value
+
+1. **Write the accuracy contract and re-base the tests on it.** One page here: which outputs matter and to what accuracy (stand offspring production and fitness to about 1% is the figure already in use), and the tolerance each level receives from that budget. Every numeric expectation is then one of three kinds: an identity, which stays tight; accuracy against an independent reference, held to the budget; or a regression snapshot, held to a few times the solver's tolerance on every platform. Tests move to those kinds as they are touched, not in a sweep.
+2. **Gate on real use**, as in the second pull request above.
+3. **Declare a supported core and an experimental tier.** A numerical issue in the experimental tier is triaged against whether a planned analysis needs it and whether it moves an output by more than the budget, and is not fixed on discovery.
+4. **Hold new capability until the family is released.**
+5. **Enforce the robustness rules mechanically**: a check that fails on a new clamp in rate code unless it is on the allow-list, and a sweep of automatic against finite-difference derivatives across the parameter range as the test that a model is differentiable.
+
+## The open pull requests in plant
+
+[plant #916](https://github.com/traitecoevo/plant/pull/916) reuses the core runner well, but it is a second numerical system on top of it, with its own approximation settings, a fixed point and a hand-mirrored adjoint. The emergent graph is checked against plant's patch-age run and against analytic chains, and one declared-graph test compares a class share with finite patches to 10%. No test yet compares a forking, merging graph's output with the mean over finite patches, or shows convergence as the graph's settings tighten, and a seed rain that fails to converge raises a warning where it should raise an error. The recommendation is to merge it as experimental once those two tests exist and non-convergence is an error, and to split it only if the graph and the patches turn out to disagree.
+
+[plant #944](https://github.com/traitecoevo/plant/pull/944) is sensibly limited to fully dispersed offspring. Because it is a second route to fitness beside `run_mutant()`, it should carry a test that the two routes agree on a plain patch.
+
+## How the review was done, and its limits
+
+Twelve narrow, read-only reviews by AI agents, one question each, with the specific claims above checked by hand against the files; one reviewer claim that did not hold was dropped. Commit categories come from subject lines, so shares are good to a few points. Judgements about naming are opinions. The assessment of #916 is a read of its design that reproduced none of its numbers.

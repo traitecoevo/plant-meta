@@ -23,6 +23,7 @@ and the shared label/triage conventions.
 | [`governance/triage.md`](governance/triage.md) | Contribution + triage discipline; open scope questions. |
 | [`governance/commit-messages.md`](governance/commit-messages.md) | Squash merge makes the PR title + body the permanent commit message — what belongs there, and what belongs in a PR comment instead. |
 | [`governance/model-robustness.md`](governance/model-robustness.md) | What a model should represent (zero growth, shutdown) vs. refuse (physically unrealistic states); what a failure message must contain. |
+| [`reviews/2026-12-family-review.md`](reviews/2026-12-family-review.md) | Review of the family from a user's side and of why numerical fixes keep coming; the decisions taken and the order of work that follows. |
 
 ## Scope
 
