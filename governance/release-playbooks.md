@@ -70,12 +70,36 @@ invalidation tracks *scientific* changes rather than software releases.
 
 ## 5. Cutting a new `plant` release → update pins downstream
 
-1. **plant** — finalise on `master`, bump version + `NEWS.md`, tag the release.
-2. **regnans** — bump `.plant-interface-version` to the released ref if it should track it.
-3. **overstorey** — update the pinned `plant` version + version badges for released-line posts.
-4. **logpile** / **floracle** — update any pinned `traitecoevo/plant@…` refs.
-5. **fieldtrial** — bump its `.plant-interface-version`; re-run `check_set()` on every shipped set
-   (each records the plant `scientific_version` it was built against).
+Verified on plant 3.0.0 (2026-12-16: #955, #958, #959). `develop` is the default branch and takes
+squash merges; `master` holds releases and takes one merge commit per release, as in traits.build.
+Since 3.0.0 the two share one history, so a release needs no reconciling.
+
+1. **Tag what plant compiles.** odelia and phylloptim are pinned by tag, so each must have a tag at
+   the version plant's `LinkingTo` pins (`==`). Tag only a commit whose `DESCRIPTION` carries that
+   version, and ask the maintainer first. A tag that changes no header plant compiles moves no number.
+2. **Release-prep PR into `develop`.** Set `Version: X.Y.Z`; pin odelia and phylloptim by tag in
+   `Remotes` (with `LinkingTo ==` and `Imports >=` matching); rename NEWS's top block from
+   `plant (development version)` to `plant X.Y.Z` with a short opening paragraph; point the README's
+   install line at `@vX.Y.Z`. Review it like any PR, and let R-CMD-check and the real-use gate run
+   (both run on a DESCRIPTION change). Squash-merge it.
+3. **Release PR into `master`.** From a branch of `develop`, open a PR into `master` titled
+   `Release plant X.Y.Z`. Check that its tree is the tree whose checks passed
+   (`git rev-parse <branch>^{tree}` against the release-prep PR's head), then merge it **with a merge
+   commit**, not a squash. The push to `master` deploys the pkgdown reference site.
+4. **Tag and release.** Tag the merge commit on `master` (`git tag -a vX.Y.Z <sha>`), naming the
+   `develop` commit and the odelia and phylloptim versions in the message, and create the GitHub
+   release from the tag (`gh release create vX.Y.Z --verify-tag`) with a short summary that links NEWS.
+5. **Reopen development.** A one-line PR into `develop` sets `Version: X.Y.Z.9000`, so that a
+   development install no longer reports the release's version. The next change that needs a NEWS
+   entry opens a new `plant (development version)` block above the release's.
+6. **Downstream.** Pin to the tag, not a commit: overstorey's `renv.lock` (then re-render, as in its
+   repin notes), regnans and plantpress `Remotes` (then tag them), fieldtrial, logpile and floracle
+   refs, and each repo's `.plant-interface-version`. fieldtrial re-runs `check_set()` on every set.
+
+The one-off reconciliation, for the record: 2.0.0 reached `master` as a squash (#285), so `master`
+and `develop` had diverged. For 3.0.0 the release branch merged `master` with
+`git merge -s ours origin/master`, which records its history as merged while keeping `develop`'s
+tree, and the repo's merge-commit setting was switched on and left on.
 
 ---
 
