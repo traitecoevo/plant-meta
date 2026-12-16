@@ -95,9 +95,9 @@ Since 3.0.0 the two share one history, so a release needs no reconciling.
 5. **Reopen development.** A one-line PR into `develop` sets `Version: X.Y.Z.9000`, so that a
    development install no longer reports the release's version. The next change that needs a NEWS
    entry opens a new `plant (development version)` block above the release's.
-6. **Downstream.** Pin to the tag, not a commit: overstorey's `renv.lock` (then re-render, as in its
-   repin notes), regnans and plantpress `Remotes` (then tag them), fieldtrial, logpile and floracle
-   refs, and each repo's `.plant-interface-version`. fieldtrial re-runs `check_set()` on every set.
+6. **Downstream.** Pin to the tag, not a commit: overstorey's `renv.lock` (then re-render, as in its repin notes), regnans and plantpress `Remotes` (then tag them, as below), fieldtrial's `Remotes`, and each repo's `.plant-interface-version`. fieldtrial re-runs `check_set()` on every set. logpile and floracle are not part of the round: at 3.0.0 they were left at their existing pins, because it is not yet clear how useful they will be (decided 2026-12-16), so re-pin one only when work on it resumes.
+
+**regnans, plantpress and fieldtrial release from one branch, by tag** (decided 2026-12-16). None of them has a `develop`. A release is one pull request into the default branch that sets `Version`, the plant pin and the NEWS heading, followed by an annotated tag on its squash commit (`git tag -a vX.Y.Z <sha>`, the message naming the commit and the plant version it pins), made after asking the maintainer. The first tags are regnans `v0.3.0` and plantpress `v0.1.0`, both on plant 3.0.0; fieldtrial has no tag yet and is pinned by commit until it has one. plant keeps `master` apart from `develop` because its reference site deploys from `master` and its numbers move on `develop` between releases. These three are small and change in step with plant, and whoever needs a known state pins the tag, so a second branch would add a merge to every release and a second history that can drift from the first, which is what plant had to reconcile at 3.0.0.
 
 The one-off reconciliation, for the record: 2.0.0 reached `master` as a squash (#285), so `master`
 and `develop` had diverged. For 3.0.0 the release branch merged `master` with
