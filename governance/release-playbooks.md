@@ -85,7 +85,10 @@ Since 3.0.0 the two share one history, so a release needs no reconciling.
 3. **Release PR into `master`.** From a branch of `develop`, open a PR into `master` titled
    `Release plant X.Y.Z`. Check that its tree is the tree whose checks passed
    (`git rev-parse <branch>^{tree}` against the release-prep PR's head), then merge it **with a merge
-   commit**, not a squash. The push to `master` deploys the pkgdown reference site.
+   commit**, not a squash. The push to `master` deploys the pkgdown reference site, which needs
+   `gh-pages` unprotected: protected, it refused the Actions bot from 2021 until 3.0.0. A push also
+   runs every test file on Windows, which a pull request's check does not, so expect that leg to find
+   what the pull requests could not.
 4. **Tag and release.** Tag the merge commit on `master` (`git tag -a vX.Y.Z <sha>`), naming the
    `develop` commit and the odelia and phylloptim versions in the message, and create the GitHub
    release from the tag (`gh release create vX.Y.Z --verify-tag`) with a short summary that links NEWS.
