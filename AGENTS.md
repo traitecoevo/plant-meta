@@ -246,4 +246,5 @@ See `governance/release-playbooks.md` for the step-by-step versions of these.
   message has to contain.
 - [`governance/accuracy-contract.md`](governance/accuracy-contract.md) — the accuracy the family's outputs are held to (about 1% on a stand's offspring production and fitness; differences below about 1e-4 are noise), the tolerance each level of solve takes from that budget, and the three kinds of numeric test. **A test that forces reference values to be regenerated is loosened to the contract in the same pull request.**
 - [`governance/support-tiers.md`](governance/support-tiers.md) — which models and ways of running are supported and which are experimental. A numerical issue in the experimental tier is triaged, not fixed on discovery.
+- [`governance/cpp-memory-safety.md`](governance/cpp-memory-safety.md) — standing C++ memory-safety rules, two-tier CI policy (per-PR container bounds checking + monthly ASan/UBSan), and local macOS sanitizer recipes across the compiled packages.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — the newcomer's page: how to ask, report and propose.
